@@ -1,0 +1,206 @@
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+
+class Book{
+
+int id;
+String title;
+String author;
+boolean av;
+
+Book(int id,String t,String author){
+this.id=id;
+this.title=t;
+this.author=author;
+av=true;
+}
+
+int getId(){ return id; }
+String gettitle(){return title;}
+String getAuthor(){ return author; }
+
+boolean isAvailable(){
+return av;
+}
+
+void setAvailable(boolean s){
+av=s;
+}
+
+void display(){
+String state=av?"available":"not available";
+System.out.println("ID:"+id+" Title:"+title+" Author:"+author+" Status:"+state);
+}
+}
+
+class Member{
+
+int memberId;
+String name;
+
+Member(int id,String name){
+this.memberId=id;
+this.name=name;
+}
+
+int getId(){return memberId;}
+String getName(){ return name; }
+
+void display(){
+System.out.println(name+" is a member");
+}
+}
+
+class student extends Member{
+
+String course;
+
+student(int id,String n,String c){
+super(id,n);
+this.course=c;
+}
+
+void display(){
+System.out.println(getName()+" is student "+course);
+}
+
+double calculateFine(int d){
+return d*2;
+}
+
+double calculateFine(int d,String reason){
+System.out.println("reason "+reason);
+return d*3;
+}
+}
+
+class Library{
+
+ArrayList<Book> books=new ArrayList<>();
+HashMap<Integer,List<Book>> issued=new HashMap<>();
+
+void addBook(Book b){
+books.add(b);
+System.out.println("added "+b.gettitle());
+}
+
+void showAllBooks(){
+
+for(Book b:books){
+b.display();
+}
+}
+
+void issueBook(int bookId,Member m){
+
+for(int i=0;i<books.size();i++){
+
+Book b=books.get(i);
+
+if(b.getId()==bookId){
+
+if(b.isAvailable()){
+b.setAvailable(false);
+
+int key=m.getId();
+
+if(!issued.containsKey(key)){
+issued.put(key,new ArrayList<>());
+}
+
+issued.get(key).add(b);
+
+System.out.println("Issued "+b.gettitle()+" to "+m.getName());
+}
+else{
+System.out.println("not available");
+}
+return;
+}
+}
+
+System.out.println("book not found");
+}
+
+void returnBook(int bookId,Member m){
+
+int key=m.getId();
+
+if(issued.containsKey(key)){
+
+List<Book> list=issued.get(key);
+
+for(int i=0;i<list.size();i++){
+
+Book b=list.get(i);
+
+if(b.getId()==bookId){
+
+b.setAvailable(true);
+list.remove(i);
+
+System.out.println("Returned "+b.gettitle()+" by "+m.getName());
+return;
+}
+}
+}
+
+System.out.println("not issued to member");
+}
+
+void searchBook(String k){
+
+for(Book b:books){
+
+if(b.gettitle().toLowerCase().contains(k.toLowerCase())
+|| b.getAuthor().toLowerCase().contains(k.toLowerCase())){
+
+b.display();
+}
+}
+}
+}
+
+public class Main{
+
+public static void main(String[] args){
+
+Library lib=new Library();
+
+Book b1=new Book(1,"Java","Gosling");
+Book b2=new Book(2,"DS","Weiss");
+Book b3=new Book(3,"Clean Code","Martin");
+
+lib.addBook(b1);
+lib.addBook(b2);
+lib.addBook(b3);
+
+lib.showAllBooks();
+
+Member m1=new Member(1,"Rahul");
+student s1=new student(2,"Shahid","CSE");
+
+m1.display();
+s1.display();
+
+lib.issueBook(1,s1);
+lib.issueBook(2,m1);
+
+lib.issueBook(1,m1);
+
+lib.showAllBooks();
+
+lib.searchBook("java");
+
+lib.returnBook(1,s1);
+
+lib.showAllBooks();
+
+double f1=s1.calculateFine(5);
+System.out.println("Fine:"+f1);
+
+double f2=s1.calculateFine(5,"damage");
+System.out.println("Fine:"+f2);
+}
+}
